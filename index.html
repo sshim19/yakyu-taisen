@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <title>野球対戦</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%276%27%20fill%3D%27%23152238%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2710%27%20fill%3D%27%23f4efe4%27%2F%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27%23c42b2b%27%20stroke-width%3D%271.4%27%20d%3D%27M9.5%2012.5c3%202.4%203%204.6%200%207M22.5%2012.5c-3%202.4-3%204.6%200%207%27%2F%3E%3C%2Fsvg%3E">
+    <link rel="stylesheet" href="./ui/styles.css">
+    <link rel="stylesheet" href="./ui/lobby.css">
+  </head>
+  <body>
+    <div class="app" id="app">
+      <div class="stage" id="stage">
+        <div class="view" id="view">
+          <canvas id="game" width="844" height="390" aria-label="野球対戦の画面です。片方の枠で丸を動かし、もう片方のボタンで打ちます。投げる番は球種とコースを決めて離します。"></canvas>
+          <button type="button" class="btn-quit" id="btn-quit" hidden>やめる</button>
+          <button type="button" class="btn-mute" id="btn-mute" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M4.2 9.15h3.1L12 5.4v13.2l-4.7-3.75H4.2V9.15z"/>
+              <g class="icon-waves">
+                <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M14.35 8.55a4.7 4.7 0 0 1 0 6.9"/>
+                <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M16.85 6.35a7.7 7.7 0 0 1 0 11.3"/>
+              </g>
+              <path class="icon-slash" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" d="M15.05 8.15l6.35 7.7"/>
+            </svg>
+          </button>
+          <section class="panel" id="screen-title" hidden></section>
+          <section class="panel" id="screen-solo" hidden></section>
+          <section class="panel" id="screen-practice" hidden></section>
+          <section class="panel" id="screen-how" hidden></section>
+          <section class="panel panel-result" id="screen-result" hidden></section>
+          <section class="panel" id="screen-abort" hidden></section>
+          <section class="panel" id="screen-nonet" hidden></section>
+          <section class="panel" id="screen-practice-end" hidden></section>
+          <div id="lobby" hidden></div>
+          <div class="portrait" id="portrait" hidden></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./play.mjs"></script>
+  </body>
+</html>
