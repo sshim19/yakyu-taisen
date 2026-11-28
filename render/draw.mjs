@@ -2,6 +2,7 @@
 import { VIEW_W, VIEW_H, layoutFor } from "./scene.mjs";
 import { drawZone, drawMeetPad, roundRect } from "./zone.mjs";
 import { drawBall } from "./ball.mjs";
+import { drawBallPath } from "./trail.mjs";
 import { drawMeet } from "./cursor.mjs";
 import { drawHud, drawMeter } from "./hud.mjs";
 import { drawFx } from "./fx.mjs";
@@ -184,7 +185,8 @@ function drawPlay(ctx, view, ui) {
   if (view.role === "batter") {
     drawMeetPad(ctx, L, !!view.showPadHint);
     if (view.meet) drawMeet(ctx, L, view.meet);
-    if (view.ball) drawBall(ctx, L, view.ball);
+    if (view.ballPath) drawBallPath(ctx, L, view.ballPath);
+    if (view.ball) drawBall(ctx, L, (view.ballPath && view.ballPath.draw) || view.ball);
     drawButton(ctx, L.swing, S.swingBtn, { big: true, down: !!view.swingDown });
   } else {
     if (view.phase === "set" || view.phase === "windup" || view.phase === "flight" || view.phase === "showing") {
@@ -194,7 +196,8 @@ function drawPlay(ctx, view, ui) {
         drawMeter(ctx, L, view.meter, !!view.showReleaseHint);
       }
     }
-    if (view.ball) drawBall(ctx, L, view.ball);
+    if (view.ballPath) drawBallPath(ctx, L, view.ballPath);
+    if (view.ball) drawBall(ctx, L, (view.ballPath && view.ballPath.draw) || view.ball);
     // 打者の丸は出さない
   }
   drawPlayHints(ctx, L, view);
@@ -222,14 +225,15 @@ function drawPlay(ctx, view, ui) {
     ctx.font = "700 36px 'Hiragino Sans','Noto Sans JP',sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(10,16,28,0.45)";
-    ctx.fillRect(220, 150, 404, 70);
+    // 帯はゾーンの下。到達位置と軌道が隠れないようにする
+    ctx.fillStyle = "rgba(10,16,28,0.55)";
+    ctx.fillRect(220, 268, 404, 62);
     ctx.fillStyle = "#ffe14a";
-    ctx.fillText(line, 422, 186);
+    ctx.fillText(line, 422, 300);
     if (view.practiceNote) {
       ctx.font = "16px 'Hiragino Sans','Noto Sans JP',sans-serif";
       ctx.fillStyle = "#fff6e8";
-      ctx.fillText(view.practiceNote, 422, 230);
+      ctx.fillText(view.practiceNote, 422, 338);
     }
     ctx.restore();
   }
