@@ -1,6 +1,6 @@
 /** 人間が画面で見ているものだけ（DESIGN §10 契約 view）。打者の view に球種・最終座標・q は入れない。 */
 import { K } from "./constants.mjs";
-import { apparent, sweetAt } from "./pitch.mjs";
+import { apparent, sweetAt, visualApparent, sampleTrail, sampleExpected } from "./pitch.mjs";
 
 export function batSeatOf(s) {
   return s.half === 0 ? s.awaySeat : s.homeSeat;
@@ -17,16 +17,36 @@ export function windSymbol(w) {
   return w > 0 ? "tail" : "head";
 }
 
-/** 球の見かけ。飛んでいるあいだだけ。 */
+/** 球の見かけ。飛んでいるあいだ、および結果〜次の投球の前。 */
 export function ballView(s) {
   const p = s.pitch;
-  if (!p || p.at == null || s.t < p.at) return null;
-  if (s.phase !== "flight" && s.phase !== "result") return null;
-  if (s.phase === "result" && !p.resolvedT) return null;
-  const flightT = Math.max(0, s.t - p.at);
+  if (!p || p.at == null || p.typ == null || p.xPlate == null) return null;
+  const flying = s.phase === "flight" && s.t >= p.at;
+  const after = !!p.resolvedT && (s.phase === "result" || s.phase === "ready" || s.phase === "side");
+  if (!flying && !after) return null;
+  const flightT = after ? p.T : Math.max(0, s.t - p.at);
   const tau = Math.min(1, flightT / p.T);
   const a = apparent(p.typ, p.xPlate, p.yPlate, tau);
   return { x: a.x, y: a.y, size: a.size, flightT: Math.min(flightT, p.T + 0.3), passed: flightT >= p.T };
+}
+
+/** 描画用の軌道。球種や最終座標は入れない（打者の view 契約）。τ=1 の点は判定位置と同じ。 */
+export function ballPathView(s) {
+  const p = s.pitch;
+  if (!p || p.at == null || p.typ == null || p.xPlate == null) return null;
+  const flying = s.phase === "flight" && s.t >= p.at;
+  const after = !!p.resolvedT && (s.phase === "result" || s.phase === "ready" || s.phase === "side");
+  if (!flying && !after) return null;
+  const flightT = after ? p.T : Math.max(0, s.t - p.at);
+  const tau = Math.min(1, flightT / p.T);
+  const draw = visualApparent(p.typ, p.xPlate, p.yPlate, tau);
+  const bare = (pts) => pts.map(({ x, y, size }) => (size != null ? { x, y, size } : { x, y }));
+  return {
+    draw,
+    trail: bare(sampleTrail(p.typ, p.xPlate, p.yPlate, tau)),
+    expected: bare(sampleExpected(p.typ, p.xPlate, p.yPlate, tau)),
+    done: after || tau >= 1,
+  };
 }
 
 export function viewOf(s, seat = 0) {
@@ -60,6 +80,7 @@ export function viewOf(s, seat = 0) {
     line: s.line.map((l) => ({ away: l.away, home: l.home })),
     portrait: !!s.portrait,
     ball: ballView(s),
+    ballPath: ballPathView(s),
     windup: null,
     quit: s.quitAt != null && s.t - s.quitAt <= K.QUIT_CONFIRM ? { confirming: true } : { confirming: false },
     result: null,
