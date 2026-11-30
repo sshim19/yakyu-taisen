@@ -19,7 +19,7 @@ const AX_LO = -500, AX_HI = 1500;
 const AY_LO = -500, AY_HI = 1500;
 const Q_LO = 0, Q_HI = 1000;
 const C_LO = -600, C_HI = 1600;
-const T_LO = -200, T_HI = 1500; // 最長の飛行（0.70s）+ 300ms に余裕
+const T_LO = -200, T_HI = 2200; // 最長の飛行（カーブ 1.476s）+ SWING_GRACE 0.245s + 余裕。P5 で T を延ばしたあとも見逃しの tMs が通るように
 const TYP_OK = new Set([0, 1, 2, 3, 9]);
 
 function defaultRandom() {
