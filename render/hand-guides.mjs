@@ -4,6 +4,8 @@ import { layoutFor, zoneToScreen } from "./scene.mjs";
 import { drawZone, drawMeetPad, roundRect } from "./zone.mjs";
 import { drawMeet } from "./cursor.mjs";
 import { drawMeter } from "./hud.mjs";
+import { K } from "../engine/constants.mjs";
+import { sweetAt } from "../engine/pitch.mjs";
 
 export function drawPlayHints(ctx, L, view) {
   ctx.save();
@@ -62,7 +64,7 @@ export function drawHowCard(ctx, page, t) {
     drawZone(ctx, Lp, { aim: { x: 0.7, y: 0.3 } });
     drawTypes(ctx, Lp, 1);
     drawThrowBtn(ctx, Lp, true);
-    drawMeter(ctx, Lp, { t: 0.35 + (0.5 + 0.5 * Math.sin(t * 2.2)) * 0.4, windup: 0.85, sweet: 0.527 }, true);
+    drawMeter(ctx, Lp, { t: 0.35 + (0.5 + 0.5 * Math.sin(t * 2.2)) * 0.4, windup: K.WIND, sweet: sweetAt() }, true);
   } else {
     ctx.fillStyle = "#fff6e8";
     ctx.font = "36px 'Hiragino Sans','Noto Sans JP',sans-serif";

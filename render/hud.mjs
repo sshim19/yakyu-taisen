@@ -121,7 +121,7 @@ export function drawMeter(ctx, L, meter, hint = false) {
 
   const wind = meter.windup || 0.85;
   const sweet = meter.sweet || 0.62 * wind;
-  const sweetW = 0.09; // 見た目の帯（SIG_Q より少し広め）
+  const sweetW = 0.12; // 見た目の帯（SIG_Q より広め。リリースの時機を読みやすく）
   const sx = m.x + (sweet / 1.05) * m.w;
   const sw = Math.max(10, (sweetW / 1.05) * m.w);
   ctx.fillStyle = "rgba(94, 224, 160, 0.55)";

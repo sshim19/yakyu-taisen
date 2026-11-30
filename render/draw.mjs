@@ -1,7 +1,7 @@
 /** 1フレームの描画。view は engine の view(state) か、撮影用の台本。 */
 import { VIEW_W, VIEW_H, layoutFor } from "./scene.mjs";
 import { drawZone, drawMeetPad, roundRect } from "./zone.mjs";
-import { drawBall } from "./ball.mjs";
+import { drawBall, drawWindupCue } from "./ball.mjs";
 import { drawBallPath } from "./trail.mjs";
 import { drawMeet } from "./cursor.mjs";
 import { drawHud, drawMeter } from "./hud.mjs";
@@ -182,6 +182,7 @@ function drawPlay(ctx, view, ui) {
   drawHud(ctx, view, L);
   const flying = view.phase === "flight" || view.phase === "windup" && view.ball;
   drawZone(ctx, L, { aim: view.role === "pitcher" ? view.aim : null });
+  if (view.windup && !view.ball) drawWindupCue(ctx, L, view.windup);
   if (view.role === "batter") {
     drawMeetPad(ctx, L, !!view.showPadHint);
     if (view.meet) drawMeet(ctx, L, view.meet);
