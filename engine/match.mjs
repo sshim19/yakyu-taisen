@@ -35,7 +35,7 @@ export function createMatch(opts = {}) {
     scoreHome: 0, scoreAway: 0,
     line: [{ away: 0, home: null }],
     phase: practice ? "ready" : "intro",
-    tReady: 0, n: 0, pitch: null, windup: null, res: null, resultEnd: 0, sideEnd: 0,
+    tReady: 0, pitActAt: null, n: 0, pitch: null, windup: null, res: null, resultEnd: 0, sideEnd: 0,
     nextHalf: 0, nextInning: 1,
     ui: [newUI(!!opts.swap), newUI(false)],
     stats: { home: newStats(), away: newStats() },
@@ -133,6 +133,9 @@ function seatPointer(s, seat, ev, t) {
   if (s.mode === "net" && seat === 1) return; // 相手の席は通信から
   if (s.practice && seat !== 0) return;
   const role = roleOf(s, seat);
+  if (role === "pitcher" && s.phase === "ready" && (ev.type === "down" || ev.type === "move") && s.pitActAt == null) {
+    s.pitActAt = t;
+  }
   if (role === "batter") {
     batterPointer(ui, ev, t, { trySwing: (tt, cx, cy) => trySwing(s, tt, cx, cy) });
   } else {
@@ -194,7 +197,7 @@ function trySwing(s, t, cx, cy) {
 }
 
 /**
- * 投手が T_PITCH まで投げなかったとき: ゾーン中央へまっすぐの甘い球（q=0）を自動で投げる。
+ * 投手が T_PITCH まで投げなかったとき（入力がなければ ready から 12 秒、入力を始めてから止まったときはその時点から 12 秒）: ゾーン中央へまっすぐの甘い球（q=0）を自動で投げる。
  * ボールにはしない（四球だけで半回が終わらなくなるのを防ぐ）。通信では throw(typ=9) が「自動の球」の印。
  */
 function idleThrow(s, { at, local }) {
@@ -307,6 +310,7 @@ function startHalf(s, inning, half) {
   }
   s.phase = "ready";
   s.tReady = s.t;
+  s.pitActAt = null;
   s.windup = null;
 }
 
@@ -317,6 +321,7 @@ function afterResult(s) {
     else {
       s.phase = "ready";
       s.tReady = s.t;
+      s.pitActAt = null;
     }
     return;
   }
@@ -339,6 +344,7 @@ function afterResult(s) {
   }
   s.phase = "ready";
   s.tReady = s.t;
+  s.pitActAt = null;
 }
 
 // ---------- AI・マシン ----------
@@ -381,10 +387,13 @@ function step(s) {
       if (t >= K.T_INTRO - EPS) {
         s.phase = "ready";
         s.tReady = t;
+        s.pitActAt = null;
       }
       break;
     case "ready":
-      if (!s.machine && t - s.tReady >= K.T_PITCH - EPS && localPitcher(s)) autoBall(s);
+      // 入力がなければ 12 秒で自動の甘い直球。すでに球種・狙い・投げるに触れていれば、その瞬間からさらに 12 秒待つ（9.5 秒待ってから普通に投げても打ち切らない）。
+      const idleFrom = s.pitActAt ?? s.tReady;
+      if (!s.machine && t - idleFrom >= K.T_PITCH - EPS && localPitcher(s)) autoBall(s);
       break;
     case "windup":
       if (s.windup && !s.windup.remote && s.windup.machineE == null && t >= s.windup.t0 + K.HOLD_MAX - EPS) releaseNow(s, s.windup.t0 + K.HOLD_MAX, true);

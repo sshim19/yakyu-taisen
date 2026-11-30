@@ -52,11 +52,11 @@ export function createBatterBrain(P, seed) {
 
   function estimate(v, t) {
     const obs = sampleAt(t - P.tauR);
-    if (!obs || obs.flightT < 0.08) return null;
+    // ほんの少し見えてから見積る。丸を動かし始めるのは step 側の tauSee（壁時計）。
+    if (!obs || obs.flightT < 0.05) return null;
     const tauObs = tauOf(obs.size);
-    if (tauObs < 0.2) return null;
     const atEst = t - v.ball.flightT;
-    const Test = obs.flightT / tauObs;
+    const Test = obs.flightT / Math.max(tauObs, 0.05);
     let ex = obs.x, ey = obs.y;
     const s1 = sampleAt(t - P.tauR - P.tauAdj);
     if (s1) {
@@ -98,7 +98,10 @@ export function createBatterBrain(P, seed) {
       if (v.ball) hist.push({ t, x: v.ball.x, y: v.ball.y, size: v.ball.size, flightT: v.ball.flightT });
       if (hist.length > 90) hist.shift();
       let est = null;
-      if (v.ball && v.phase === "flight") est = estimate(v, t);
+      // ボールを見始めてから tauSee 秒経つまで、丸を追い始めない（人間の知覚→運動。熟練〜見習い 160/200/260ms）
+      const tauSee = P.tauSee ?? 0.2;
+      const seen = !!(v.ball && v.phase === "flight" && v.ball.flightT >= tauSee);
+      if (seen) est = estimate(v, t);
       if (est) {
         const z = { x: clamp(est.x + cur.bx, EXT.lo, EXT.hi), y: clamp(est.y + cur.by, EXT.lo, EXT.hi) };
         goal = zoneToPad(pad, z.x, z.y);

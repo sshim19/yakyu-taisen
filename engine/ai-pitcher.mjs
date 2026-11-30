@@ -115,10 +115,13 @@ export function createPitcherBrain(P, seed) {
       fL.update(t, dt, cur.gL?.x ?? fL.pos().x, cur.gL?.y ?? fL.pos().y);
       fR.update(t, dt, cur.gR?.x ?? fR.pos().x, cur.gR?.y ?? fR.pos().y);
       const pl = cur.plan;
-      // 制限時間の直前: まだ ready なら、ボタンの中心を押して必ず投げる（歩き四球で攻撃が終わらなくなるのを防ぐ）
-      if (v.phase === "ready" && cur.stage !== "windup" && t - (v.readyAt ?? 0) >= Math.min(8, K.T_PITCH - 2.5)) {
+      // 緊急の投球: 球種・狙い・「投げる」を始めてから動きが止まったときだけ、ボタン中心で投げる。
+      // 故意の待ち（stage wait）には発火しない。完全な放置は T_PITCH（12秒）の自動の甘い直球が処理する。
+      // 経過は ready からの壁時計ではなく、モーション開始からの時間。見習い（vF=350）の通常移動は p99 約 7.2 秒・最大約 10.7 秒なので、11 秒までは計画どおり完了させる。
+      const startedMotion = ["type", "typeDown", "aim", "aimDown", "throw"].includes(cur.stage);
+      if (v.phase === "ready" && startedMotion && t - (cur.motionAt ?? t) >= 11.0) {
         if (cur.idL) out.push({ type: "up", id: cur.idL, x: fL.pos().x, y: fL.pos().y });
-        if (cur.idR && cur.stage !== "wait") out.push({ type: "up", id: cur.idR, x: fR.pos().x, y: fR.pos().y });
+        if (cur.idR) out.push({ type: "up", id: cur.idR, x: fR.pos().x, y: fR.pos().y });
         fR.jump(thrC.x, thrC.y);
         cur.idR = nextId++;
         out.push({ type: "down", id: cur.idR, x: thrC.x, y: thrC.y });
@@ -130,6 +133,10 @@ export function createPitcherBrain(P, seed) {
         case "wait":
           if (v.phase !== "ready") break;
           if (t - cur.t0 >= P.wait) {
+            cur.motionAt = t;
+            // エンジンの 12 秒タイマーに「動き始めた」と伝える（指の移動中は down がまだ無いため）。
+            const p0 = fR.pos();
+            out.push({ type: "move", id: nextId++, x: p0.x, y: p0.y });
             if (pl.typ !== v.typ) {
               cur.stage = "type";
               cur.gL = { ...typeC[pl.typ] };
